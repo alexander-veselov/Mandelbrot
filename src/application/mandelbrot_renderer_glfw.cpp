@@ -13,6 +13,10 @@ bool MandelbrotRendererGLFW::IsDirty(
   return center != center_ || zoom != zoom_ || render_options != render_options_;
 }
 
+#ifndef GL_GENERATE_MIPMAP
+#define GL_GENERATE_MIPMAP 0x8191
+#endif
+
 void MandelbrotRendererGLFW::RenderImage(const Image& image) const {
   static_assert(std::is_same_v<Image::Type, uint32_t>,
     "Image::Type must be uint32_t");
@@ -26,12 +30,13 @@ void MandelbrotRendererGLFW::RenderImage(const Image& image) const {
   const int width = image.GetWidth();
   const int height = image.GetHeight();
 
-  // 1. Lazy-initialize the texture once
+  // 1. Lazy-initialize the texture once with trilinear mipmapping & linear mag filtering
   if (m_textureID == 0) {
     glGenTextures(1, &m_textureID);
     glBindTexture(GL_TEXTURE_2D, m_textureID);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
   }
@@ -84,6 +89,7 @@ void MandelbrotRendererGLFW::RenderImage(const Image& image) const {
   glEnd();
   glDisable(GL_TEXTURE_2D);
 }
+
 
 
 
