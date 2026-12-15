@@ -288,7 +288,7 @@ void VisualizePerturbation(
     orbit_gpu[i].imag = static_cast<double_t>(orbit[i].imag);
   }
 
-  constexpr uint32_t kSuperSampleFactor = 4;  // 4x4 = 16 samples per pixel
+  constexpr uint32_t kSuperSampleFactor = 1;  // 4x4 = 16 samples per pixel
   const auto ss_width = image_width * kSuperSampleFactor;
   const auto ss_height = image_height * kSuperSampleFactor;
   const auto ss_size = ss_width * ss_height;
