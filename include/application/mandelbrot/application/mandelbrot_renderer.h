@@ -1,5 +1,8 @@
 #pragma once
 
+#include <atomic>
+#include <future>
+
 #include "mandelbrot/core/coloring_mode.h"
 #include "mandelbrot/core/complex.h"
 #include "mandelbrot/core/image.h"
@@ -22,9 +25,20 @@ class MandelbrotRenderer {
 
  protected:
   Image image_;
+  Image staging_image_;  // Background thread writes here
+  Complex image_center_;
+  Float image_zoom_;
+
   Complex center_;
   Float zoom_;
   RenderOptions render_options_;
+
+   private:
+  std::future<void> render_future_;
+  std::atomic<bool> is_rendering_{false};
+  Complex pending_center_;
+  Float pending_zoom_;
+  RenderOptions pending_options_;
 };
 
 }  // namespace mandelbrot
